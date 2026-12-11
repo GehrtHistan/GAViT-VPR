@@ -56,24 +56,23 @@ Please refer to the original R2Former repository for detailed instructions.
 ### Experimental Environment
 
 The original GAViT training and retrieval evaluation
-experiments were conducted using the R2Former framework
-in a CUDA-enabled GPU environment.
-
-The recorded environment for the GAViT_basic_1
-fine-tuning experiment is summarized below.
+experiments were conducted in a GPU-based environment
+using the R2Former framework.
 
 | Item | Configuration |
 |---|---|
-| Computing Device | CUDA-enabled GPUs |
-| Number of GPUs | 3 |
+| GPU | NVIDIA Quadro RTX 8000 × 3 |
+| GPU Memory | 48 GB per GPU |
+| Total GPU Memory | 144 GB |
 | CPU Resources | 12 logical CPUs |
+| NVIDIA Driver | 535.161.08 |
+| CUDA Version (Driver) | 12.2 |
+| Python | 3.8 |
 | Framework | PyTorch |
-| Training Batch Size | 16 |
-| Data Loader Workers | 4 |
 
 The additional CPU-based runtime efficiency experiments
 were conducted in a separate environment, as described
-in the Additional Validation Experiments section.
+in the [Additional Validation Experiments](#additional-validation-experiments) section.
 
 ### 1. Download the Source Code
 
