@@ -4,7 +4,7 @@
 
 Official research implementation of **GAViT**, a lightweight graph attention-based re-ranking approach for Visual Place Recognition (VPR).
 
-This repository accompanies the following research papers:
+This repository accompanies the following research papers.
 
 ## Publications
 
@@ -28,16 +28,19 @@ Yuchen Guo, Masato Taki
 
 An extended version of the MLMI 2026 paper has been submitted to *IEEE Transactions on Artificial Intelligence (TAI)* and is currently under review.
 
-The extended study includes additional runtime efficiency evaluations and systematic validation experiments for the GeoConsistency metric. The corresponding experimental implementations are available in this repository.
+The extended study includes additional runtime efficiency evaluations and systematic validation experiments for the GeoConsistency metric.
 
 ## Repository Contents
 
-This repository contains the following research components:
+### Core Research
 
 - **GAViT:** Graph Attention Network (GAT)-based lightweight re-ranking for Visual Place Recognition, aiming to reduce computational complexity while maintaining retrieval performance.
 - **GeoConsistency:** Evaluation of geometric consistency in Vision Transformer backbones, including DeiT, Swin Transformer, DINOv2, and MAE.
-- **Efficiency_Validation:** Additional runtime efficiency experiments, including inference latency, runtime memory consumption, computational complexity, component-level profiling, and sensitivity to the number of re-ranking candidates.
-- **GeoConsistency_Validation:** Additional validation experiments investigating the reliability, sensitivity, and limitations of the GeoConsistency metric through controlled experiments and real-world patch correspondence analysis.
+
+### Additional Validation
+
+- **[Efficiency_Validation](GeoConsistency/Efficiency_Validation/):** Runtime efficiency and computational complexity evaluation.
+- **[GeoConsistency_Validation](GeoConsistency/GeoConsistency_Validation/):** Systematic validation of the GeoConsistency metric through controlled and real-world experiments.
 
 ## Pretrained Model Weights
 
@@ -55,24 +58,21 @@ Please refer to the original R2Former repository for detailed instructions.
 
 ### Experimental Environment
 
-The original GAViT training and retrieval evaluation
-experiments were conducted in a GPU-based environment
-using the R2Former framework.
+The original GAViT training and retrieval evaluation experiments were conducted in a GPU-based environment using the R2Former framework.
+
+The recorded environment for the GAViT_basic_1 fine-tuning experiment is summarized below.
 
 | Item | Configuration |
 |---|---|
-| GPU | NVIDIA Quadro RTX 8000 × 3 |
+| GPU | 3 × NVIDIA Quadro RTX 8000 |
 | GPU Memory | 48 GB per GPU |
-| Total GPU Memory | 144 GB |
 | CPU Resources | 12 logical CPUs |
 | NVIDIA Driver | 535.161.08 |
-| CUDA Version (Driver) | 12.2 |
+| CUDA (Driver-supported) | 12.2 |
 | Python | 3.8 |
 | Framework | PyTorch |
 
-The additional CPU-based runtime efficiency experiments
-were conducted in a separate environment, as described
-in the [Additional Validation Experiments](#additional-validation-experiments) section.
+The additional CPU-based runtime efficiency experiments were conducted in a separate environment, as described in the [Additional Validation Experiments](#additional-validation-experiments) section.
 
 ### 1. Download the Source Code
 
@@ -114,11 +114,9 @@ Repeat this procedure with the corresponding implementation file when switching 
 
 ### 3. Download Pretrained Model Weights
 
-The pretrained model weights, including different GAViT configurations and ablation study variants, are available on Hugging Face:
+Download the checkpoint (`.pth`) corresponding to the selected GAViT configuration from Hugging Face:
 
 **[GAViT-VPR Model Weights](https://huggingface.co/Gehrthistan33/GAViT-VPR/tree/main)**
-
-Download the checkpoint (`.pth`) corresponding to the selected GAViT configuration.
 
 **Important:** Ensure that the selected model implementation and checkpoint correspond to the same configuration. For ablation study models, use the matching architecture and checkpoint.
 
@@ -132,15 +130,13 @@ Please refer to the original implementation for dataset preparation, configurati
 
 ## Additional Validation Experiments
 
-The extended journal study includes additional experiments
-on runtime efficiency and GeoConsistency validation.
+The extended journal study includes additional experiments on runtime efficiency and GeoConsistency validation.
 
 ### 1. Runtime Efficiency Validation
 
 Directory: [Efficiency_Validation](GeoConsistency/Efficiency_Validation/)
 
-This module compares the computational efficiency of
-R2Former and GAViT_basic_1, including:
+This module compares the computational efficiency of R2Former and GAViT_basic_1, including:
 
 - Inference latency
 - Runtime memory consumption
@@ -148,33 +144,36 @@ R2Former and GAViT_basic_1, including:
 - Component-level profiling
 - Sensitivity to the number of re-ranking candidates
 
-The experiments were conducted on a 10th-generation
-Intel Core i7 CPU with approximately 8 GB of RAM,
-using Windows 10, PyTorch 2.4.1, FP32 precision,
-four CPU threads, and a batch size of one.
+#### Experimental Environment
 
-Two input configurations are evaluated:
+| Item | Configuration |
+|---|---|
+| CPU | Intel Core i7 (10th Generation) |
+| System Memory | Approximately 8 GB |
+| Operating System | Windows 10 |
+| Framework | PyTorch 2.4.1 |
+| Precision | FP32 |
+| CPU Threads | 4 |
+| Batch Size | 1 |
+
+#### Input Configurations
 
 | Configuration | R2Former | GAViT_basic_1 |
 |---|---|---|
 | A — Different workloads | 500 × 5 | 250 × 3 |
 | B — Matched workloads | 250 × 3 | 250 × 3 |
 
-Each configuration specifies the number of local patches
-and correspondences per patch.
+Each configuration specifies the number of local patches and correspondences per patch.
 
-Synthetic descriptors and randomly initialized model
-weights are used to isolate the computational characteristics
-of the re-ranking modules. Global feature extraction and
-initial retrieval are excluded.
+Synthetic descriptors and randomly initialized model weights are used to isolate the computational characteristics of the re-ranking modules. Global feature extraction and initial retrieval are excluded.
+
+The reported measurements characterize CPU-based re-ranking efficiency rather than end-to-end VPR or GPU inference performance.
 
 ### 2. GeoConsistency Validation
 
 Directory: [GeoConsistency_Validation](GeoConsistency/GeoConsistency_Validation/)
 
-This module investigates the robustness, sensitivity,
-and limitations of the GeoConsistency metric through
-six validation experiments.
+This module investigates the robustness, sensitivity, and limitations of the GeoConsistency metric through six validation experiments.
 
 | Experiment | Description |
 |---|---|
@@ -185,25 +184,19 @@ six validation experiments.
 | Exp. 05 | Implementation differences |
 | Exp. 06 | Real-world validation |
 
-Experiments 01–05 use controlled experimental configurations.
-Experiment 06 uses historical patch correspondence records
-from DeiT, Swin Transformer, DINOv2, and MAE.
+Experiments 01–05 use controlled experimental configurations. Experiment 06 uses historical patch correspondence records from DeiT, Swin Transformer, DINOv2, and MAE.
 
 ### Reproducibility Notes
 
-The additional experiments are provided separately from
-the original R2Former-based training and evaluation pipeline.
+The additional experiments are provided separately from the original R2Former-based training and evaluation pipeline.
 
-Experiment 06 requires historical patch correspondence
-records. Local input and output paths may need to be
-adjusted according to the user's environment.
+Experiment 06 requires historical patch correspondence records. Local input and output paths may need to be adjusted according to the user's environment.
 
-Detailed methodologies, experimental results, and discussions
-are provided in the extended journal manuscript.
+Detailed methodologies, experimental results, and discussions are provided in the extended journal manuscript.
 
 ## Acknowledgements
 
-This work builds upon R2Former:
+This work builds upon the original R2Former framework.
 
 [R2Former GitHub Repository](https://github.com/bytedance/R2Former)
 
