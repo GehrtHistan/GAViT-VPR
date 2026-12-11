@@ -53,6 +53,28 @@ GAViT is built upon the original [R2Former](https://github.com/bytedance/R2Forme
 
 Please refer to the original R2Former repository for detailed instructions.
 
+### Experimental Environment
+
+The original GAViT training and retrieval evaluation
+experiments were conducted using the R2Former framework
+in a CUDA-enabled GPU environment.
+
+The recorded environment for the GAViT_basic_1
+fine-tuning experiment is summarized below.
+
+| Item | Configuration |
+|---|---|
+| Computing Device | CUDA-enabled GPUs |
+| Number of GPUs | 3 |
+| CPU Resources | 12 logical CPUs |
+| Framework | PyTorch |
+| Training Batch Size | 16 |
+| Data Loader Workers | 4 |
+
+The additional CPU-based runtime efficiency experiments
+were conducted in a separate environment, as described
+in the Additional Validation Experiments section.
+
 ### 1. Download the Source Code
 
 Clone the GAViT repository:
@@ -111,156 +133,74 @@ Please refer to the original implementation for dataset preparation, configurati
 
 ## Additional Validation Experiments
 
-To support the extended journal study, additional experiments were conducted to evaluate the runtime efficiency of GAViT and further investigate the properties and limitations of the GeoConsistency metric.
-
-These experiments are organized into two separate directories:
-
-```text
-GeoConsistency/
-├── Efficiency_Validation/
-│   ├── models/
-│   ├── benchmark_candidates.py
-│   ├── benchmark_latency.py
-│   ├── benchmark_memory.py
-│   ├── calculate_flops.py
-│   ├── generate_efficiency_paper_results.py
-│   ├── prepare_models.py
-│   ├── profile_components.py
-│   └── sanity_check.py
-│
-└── GeoConsistency_Validation/
-    ├── exp01_ransac_comparison.py
-    ├── exp02_scale_sensitivity.py
-    ├── exp03_index_pairing.py
-    ├── exp04_spatial_distribution.py
-    ├── exp05_implementation_comparison.py
-    ├── exp06_real_world_validation.py
-    ├── generate_paper_results.py
-    └── geoconsistency.py
-```
+The extended journal study includes additional experiments
+on runtime efficiency and GeoConsistency validation.
 
 ### 1. Runtime Efficiency Validation
 
-Directory: `GeoConsistency/Efficiency_Validation/`
+Directory: [Efficiency_Validation](GeoConsistency/Efficiency_Validation/)
 
-The runtime efficiency experiments complement the theoretical computational complexity analysis by comparing the practical computational characteristics of R2Former and GAViT_basic_1.
+This module compares the computational efficiency of
+R2Former and GAViT_basic_1, including:
 
-#### Experimental Environment
+- Inference latency
+- Runtime memory consumption
+- Computational complexity (FLOPs)
+- Component-level profiling
+- Sensitivity to the number of re-ranking candidates
 
-| Item | Configuration |
-|---|---|
-| Processor | Intel Core i7 (10th Generation) |
-| System Memory | Approximately 8 GB |
-| Operating System | Windows 10 |
-| Framework | PyTorch 2.4.1 |
-| Numerical Precision | FP32 |
-| CPU Threads | 4 |
-| Batch Size | 1 |
-| GAViT Configuration | GAViT_basic_1 |
+The experiments were conducted on a 10th-generation
+Intel Core i7 CPU with approximately 8 GB of RAM,
+using Windows 10, PyTorch 2.4.1, FP32 precision,
+four CPU threads, and a batch size of one.
 
-Synthetic input descriptors and randomly initialized model weights are used to isolate the computational characteristics of the re-ranking modules.
-
-Global feature extraction and initial retrieval are excluded, while local correspondence processing, graph construction, and re-ranking score computation are included where applicable.
-
-#### Input Configurations
-
-Two configurations are evaluated:
+Two input configurations are evaluated:
 
 | Configuration | R2Former | GAViT_basic_1 |
 |---|---|---|
-| A — Different workloads | 500 patches × 5 correspondences | 250 patches × 3 correspondences |
-| B — Matched workloads | 250 patches × 3 correspondences | 250 patches × 3 correspondences |
+| A — Different workloads | 500 × 5 | 250 × 3 |
+| B — Matched workloads | 250 × 3 | 250 × 3 |
 
-Configuration A evaluates runtime efficiency under different input workloads, while Configuration B enables an architecture-level comparison under matched input workloads.
+Each configuration specifies the number of local patches
+and correspondences per patch.
 
-#### Experimental Scripts
-
-| Script | Description |
-|---|---|
-| `prepare_models.py` | Prepares the models used in the efficiency experiments. |
-| `sanity_check.py` | Performs basic model and execution checks. |
-| `benchmark_latency.py` | Measures inference latency. |
-| `benchmark_memory.py` | Evaluates runtime memory consumption. |
-| `calculate_flops.py` | Estimates theoretical computational complexity. |
-| `profile_components.py` | Profiles component-level computational overhead. |
-| `benchmark_candidates.py` | Evaluates sensitivity to the number of re-ranking candidates. |
-| `generate_efficiency_paper_results.py` | Processes experimental results for presentation in the paper. |
-
-#### Notes
-
-These experiments focus on the computational characteristics of the re-ranking modules rather than end-to-end VPR performance.
-
-The reported runtime measurements are CPU-based and may vary depending on hardware, software environments, and implementation details. They should not be interpreted as direct measurements of GPU inference performance.
+Synthetic descriptors and randomly initialized model
+weights are used to isolate the computational characteristics
+of the re-ranking modules. Global feature extraction and
+initial retrieval are excluded.
 
 ### 2. GeoConsistency Validation
 
-Directory: `GeoConsistency/GeoConsistency_Validation/`
+Directory: [GeoConsistency_Validation](GeoConsistency/GeoConsistency_Validation/)
 
-The GeoConsistency validation experiments investigate the behavior, robustness, and limitations of the proposed geometric consistency metric under controlled conditions and real-world patch correspondence data.
+This module investigates the robustness, sensitivity,
+and limitations of the GeoConsistency metric through
+six validation experiments.
 
-#### Experimental Scripts
-
-| Experiment | Script | Description |
-|---|---|---|
-| Exp. 01 | `exp01_ransac_comparison.py` | Compares GeoConsistency with RANSAC under varying outlier ratios. |
-| Exp. 02 | `exp02_scale_sensitivity.py` | Investigates sensitivity to geometric scale transformations. |
-| Exp. 03 | `exp03_index_pairing.py` | Examines the effects of patch index pairing and attention perturbations. |
-| Exp. 04 | `exp04_spatial_distribution.py` | Evaluates the influence of different spatial distributions of selected patches. |
-| Exp. 05 | `exp05_implementation_comparison.py` | Compares different implementations of the GeoConsistency metric. |
-| Exp. 06 | `exp06_real_world_validation.py` | Validates GeoConsistency using historical real-world patch correspondence records. |
-
-Additional supporting scripts:
-
-| Script | Description |
+| Experiment | Description |
 |---|---|
-| `geoconsistency.py` | Core implementation of the GeoConsistency metric used in the validation experiments. |
-| `generate_paper_results.py` | Processes experimental results for presentation in the paper. |
+| Exp. 01 | Comparison with RANSAC |
+| Exp. 02 | Scale sensitivity |
+| Exp. 03 | Patch index pairing and attention perturbation |
+| Exp. 04 | Spatial distribution sensitivity |
+| Exp. 05 | Implementation differences |
+| Exp. 06 | Real-world validation |
 
-#### Controlled Experiments
+Experiments 01–05 use controlled experimental configurations.
+Experiment 06 uses historical patch correspondence records
+from DeiT, Swin Transformer, DINOv2, and MAE.
 
-Experiments 01–05 use controlled patch correspondence configurations to investigate individual factors affecting GeoConsistency.
+### Reproducibility Notes
 
-The evaluated factors include:
+The additional experiments are provided separately from
+the original R2Former-based training and evaluation pipeline.
 
-- Outlier ratios ranging from 0% to 100%.
-- Geometric scale factors ranging from 0.5 to 2.0.
-- Patch index pairing and attention perturbations.
-- Uniform, random, and clustered spatial distributions.
-- Differences between geometric consistency implementations.
+Experiment 06 requires historical patch correspondence
+records. Local input and output paths may need to be
+adjusted according to the user's environment.
 
-These experiments are designed to characterize the behavior of GeoConsistency rather than establish it as a replacement for conventional geometric verification methods.
-
-#### Real-world Validation
-
-Experiment 06 uses historical patch correspondence records obtained from four Vision Transformer backbones:
-
-- DeiT
-- Swin Transformer
-- DINOv2
-- MAE
-
-After duplicate removal and data alignment, the validation dataset contains:
-
-| Item | Quantity |
-|---|---:|
-| Original parsed records | 329 |
-| Unique model-pair records | 290 |
-| Distinct image pairs | 73 |
-| Image pairs shared across all four backbones | 72 |
-| Common model-pair records | 288 |
-| Saved correspondences per record | 15 |
-
-GeoConsistency and RANSAC are evaluated using the same 15 saved patch correspondences to ensure a matched comparison. The recomputed GeoConsistency scores are also compared with historical full-K GeoConsistency scores.
-
-#### Notes on Reproducibility
-
-Experiments 01–05 are based on controlled experimental configurations.
-
-Experiment 06 requires the historical patch correspondence records generated during the original backbone evaluation experiments.
-
-Local input and output paths may need to be adjusted according to the user's environment.
-
-The detailed experimental methodology, quantitative results, and discussion are provided in the extended journal manuscript.
+Detailed methodologies, experimental results, and discussions
+are provided in the extended journal manuscript.
 
 ## Acknowledgements
 
